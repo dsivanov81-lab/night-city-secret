@@ -1,0 +1,26 @@
+name: Save McLaren model photos
+on:
+  push:
+    paths:
+      - .github/workflows/save-model-photos.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save product photographs locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fLsS --retry 3 -A "Mozilla/5.0" "https://mirf1.ru/items/3643z.jpg" -o assets/mclaren-front.jpg
+          curl -fLsS --retry 3 -A "Mozilla/5.0" "https://mirf1.ru/items/3643x.jpg" -o assets/mclaren-rear.jpg
+          curl -fLsS --retry 3 -A "Mozilla/5.0" "https://mirf1.ru/items/3643y.jpg" -o assets/mclaren-side.jpg
+          file assets/*.jpg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/
+          git diff --cached --quiet || (git commit -m "Store verified McLaren product photos" && git push)
